@@ -1,0 +1,69 @@
+name: Feature request
+description: Suggest an enhancement. Most requests will be politely declined to keep scope narrow.
+title: "[Feature] "
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for suggesting a feature. Before submitting, please:
+
+        1. Read [SUPPORT.md](https://github.com/fatihkavaslar-netizen/youtube-news-agent/blob/main/SUPPORT.md) - "What is out of scope" lists categories that will be declined automatically.
+        2. The fastest path to seeing a feature land is **opening a Pull Request with the implementation** rather than a feature request.
+
+  - type: checkboxes
+    id: prerequisites
+    attributes:
+      label: Prerequisites
+      options:
+        - label: I have read [SUPPORT.md](https://github.com/fatihkavaslar-netizen/youtube-news-agent/blob/main/SUPPORT.md), including "What is out of scope".
+          required: true
+        - label: This request does not involve anti-detection, authentication-bypass, scaled scraping, or commercial-tier integrations.
+          required: true
+        - label: I have searched existing issues and discussions for similar requests.
+          required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What use case is currently impossible or awkward? Describe the situation in concrete terms.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: How would you solve it? A rough sketch is fine - no need for full design.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: What other approaches did you consider? Are there existing tools that already do this?
+    validations:
+      required: false
+
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Estimated scope
+      options:
+        - Tiny (a few lines, e.g. config flag)
+        - Small (one module, < 200 lines)
+        - Medium (multiple modules, possibly new tests)
+        - Large (architectural change)
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: pr-willingness
+    attributes:
+      label: Pull Request
+      description: Are you willing to implement this yourself?
+      options:
+        - label: I am willing to open a Pull Request for this feature.
+          required: false

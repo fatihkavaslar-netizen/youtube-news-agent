@@ -1,0 +1,34 @@
+# Hassas bilgiler (API anahtarlari icerdiginden ASLA paylasmayin)
+config.yaml
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.coverage
+venv/
+.env
+
+# Calisma zamani dosyalari
+*.db
+*.mp3
+*.wav
+*.log
+*.log.*
+temp_subs_*
+*.vtt
+*.json3
+
+# Uretilen ciktilar
+output/*
+!output/.gitkeep
+
+# Dagitim paketi ciktisi
+*_DIST/
+
+# IDE
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

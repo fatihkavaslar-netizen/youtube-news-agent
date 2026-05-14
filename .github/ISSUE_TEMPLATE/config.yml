@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Read SUPPORT.md first
+    url: https://github.com/fatihkavaslar-netizen/youtube-news-agent/blob/main/SUPPORT.md
+    about: This is a personal hobby project. Please read what to expect before opening an issue.
+  - name: General question or discussion
+    url: https://github.com/fatihkavaslar-netizen/youtube-news-agent/discussions
+    about: For usage questions, design discussions, or sharing ideas (if Discussions are enabled). Issues are reserved for actionable bugs and feature requests.
+  - name: Security vulnerability (private)
+    url: https://github.com/fatihkavaslar-netizen/youtube-news-agent/blob/main/SECURITY.md
+    about: Do NOT open a public issue for security vulnerabilities. Use the private disclosure process described in SECURITY.md.

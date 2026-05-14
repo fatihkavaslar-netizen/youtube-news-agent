@@ -1,0 +1,73 @@
+# ============================================================
+# YouTube Haber Ajani - Yapilandirma Dosyasi
+# ============================================================
+# Bu dosyayi "config.yaml" olarak kopyalayin ve kendi
+# API anahtarlarinizi girin.
+#
+#   Windows:  copy config.example.yaml config.yaml
+#   Mac/Linux: cp config.example.yaml config.yaml
+# ============================================================
+
+api_keys:
+  # Google Gemini API anahtari
+  # Ucretsiz anahtar almak icin: https://aistudio.google.com/apikey
+  gemini: "BURAYA_GEMINI_API_KEY_YAZIN"
+
+  # Telegram Bot tokeni
+  # @BotFather ile bot olusturun: https://t.me/BotFather
+  telegram_bot_token: "BURAYA_TELEGRAM_BOT_TOKEN_YAZIN"
+
+  # Telegram sohbet ID'niz
+  # @userinfobot ile ogrenin: https://t.me/userinfobot
+  telegram_chat_id: "BURAYA_CHAT_ID_YAZIN"
+
+settings:
+  model_name: "gemini-2.5-flash"          # AI modeli (gemini-2.5-flash onerilen)
+  tts_voice: "tr-TR-AhmetNeural"          # Seslendirme sesi (Turkce erkek)
+  lookback_hours: 168                     # Son kac saatin videolarina bakilsin (168 = 1 hafta)
+  max_videos_per_channel: 3               # Kanal basina islenecek video sayisi
+  log_level: "INFO"                       # Log seviyesi (DEBUG, INFO, WARNING, ERROR)
+  log_file: "agent.log"                   # Log dosyasi adi
+  log_max_bytes: 5242880                  # Log dosya boyutu limiti (5 MB)
+  log_backup_count: 3                     # Yedek log sayisi
+  db_path: "agent_memory.db"              # SQLite veritabani yolu
+  podcast_path: "output/daily_podcast.mp3"  # Uretilen MP3 yolu
+
+prompts:
+  analyze_video: |
+    Sen uzman bir haber analistisin. Asagidaki YouTube videosunun transkriptini analiz et.
+    
+    Video Basligi: {title}
+    Kanal: {channel}
+    Transkript: {transcript}
+
+    Lutfen su JSON formatinda yanit ver:
+    {{
+        "summary": "Videonun kisa, vurucu ozeti (maksimum 3 cumle)",
+        "key_claims": ["Iddia 1", "Iddia 2", "Iddia 3"],
+        "topics": ["Etiket1", "Etiket2"],
+        "importance_score": 0-100 arasi bir tam sayi (Haber degeri ve bilgi yogunluguna gore),
+        "sentiment": "Pozitif/Negatif/Notr"
+    }}
+
+  synthesize_report: |
+    Asagida bugun yayinlanan YouTube videolarinin analizleri (ozetleri ve iddialari) bulunmaktadir:
+    {data_str}
+
+    Gorevin:
+    1. Bu verileri birlestirerek "Gunun Buyuk Resmi"ni anlatan sentez bir metin yaz.
+    2. Bu metni Podcast formatinda, konusma diline uygun bir script'e donustur.
+    
+    Lutfen su JSON formatinda yanit ver:
+    {{
+        "daily_synthesis_markdown": "Markdown formatinda detayli, basliklarla ayrilmis rapor. Emojiler kullan.",
+        "podcast_script": "Podcast sunucusu gibi, 'Merhaba, bugun gundemde sunlar var...' diye baslayan akici metin. (Maksimum 500 kelime)"
+    }}
+
+channels:
+  # Takip etmek istediginiz YouTube kanallarini buraya ekleyin.
+  # URL'yi kanalin "Videolar" sekmesinden kopyalayin.
+  - name: "Ornek Kanal 1"
+    url: "https://www.youtube.com/@KanalAdi/videos"
+  - name: "Ornek Kanal 2"
+    url: "https://www.youtube.com/@DigerKanal/videos"

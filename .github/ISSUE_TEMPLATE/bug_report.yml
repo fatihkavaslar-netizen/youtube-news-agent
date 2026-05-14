@@ -1,0 +1,117 @@
+name: Bug report
+description: Report a reproducible bug. Issues without reproduction steps may be closed.
+title: "[Bug] "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a bug. Before submitting, please:
+
+        1. Read [SUPPORT.md](https://github.com/fatihkavaslar-netizen/youtube-news-agent/blob/main/SUPPORT.md) - this is a personal best-effort project.
+        2. Search [existing issues](https://github.com/fatihkavaslar-netizen/youtube-news-agent/issues?q=is%3Aissue) for duplicates.
+        3. Reproduce the bug on the latest `main` branch if possible.
+        4. Run `python main.py --check` and have its output ready.
+        5. **Never paste real API keys, tokens, chat IDs, or session cookies.** Replace with `REDACTED`.
+
+  - type: checkboxes
+    id: prerequisites
+    attributes:
+      label: Prerequisites
+      description: Please confirm you have done the following.
+      options:
+        - label: I have read [SUPPORT.md](https://github.com/fatihkavaslar-netizen/youtube-news-agent/blob/main/SUPPORT.md) and understand this is a personal hobby project maintained best-effort.
+          required: true
+        - label: I have searched existing issues and this is not a duplicate.
+          required: true
+        - label: I am using this software for personal, non-commercial, educational use only (per [NOTICE](https://github.com/fatihkavaslar-netizen/youtube-news-agent/blob/main/NOTICE)).
+          required: true
+        - label: I will not paste real secrets (API keys, tokens, chat IDs) into this issue.
+          required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Project version
+      description: Output of `python main.py --version` (or commit SHA if running from `main`).
+      placeholder: "v1.0.0 / commit abc1234"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows 10
+        - Windows 11
+        - Ubuntu / Debian
+        - Other Linux
+        - macOS (Intel)
+        - macOS (Apple Silicon)
+        - Docker container
+        - Other (describe in environment)
+    validations:
+      required: true
+
+  - type: input
+    id: python
+    attributes:
+      label: Python version
+      description: Output of `python --version`.
+      placeholder: "Python 3.12.4"
+    validations:
+      required: true
+
+  - type: textarea
+    id: check-output
+    attributes:
+      label: --check output
+      description: Paste the full output of `python main.py --check`. Redact any real values.
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Minimal sequence of commands or actions that reproduces the bug.
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: What happened instead? Include exit code, error messages, partial output.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log excerpt
+      description: Paste relevant lines from `agent.log`. **Redact API keys, tokens, chat IDs, and any URL containing `/bot<TOKEN>/`.**
+      render: text
+    validations:
+      required: false
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Anything else that might help (network setup, corporate proxy, antivirus interference, custom config snippet with redactions, etc.).
+    validations:
+      required: false

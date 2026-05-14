@@ -1,0 +1,53 @@
+# youtube-news-agent - Docker Compose configuration
+#
+# This is a one-shot job: it wakes up, processes new videos, sends a Telegram
+# report, and exits. Scheduling is done by the HOST (cron, systemd timer,
+# launchd, Windows Task Scheduler) - NOT by a cron daemon inside the container.
+#
+# Run a single cycle:
+#     docker compose run --rm app
+#
+# Schedule daily at 07:00 via host cron:
+#     0 7 * * * cd /opt/youtube-news-agent && docker compose run --rm app >> logs/cron.log 2>&1
+#
+# Build locally:
+#     docker compose build
+#
+# Pull from GHCR (after a release):
+#     docker compose pull
+
+services:
+  app:
+    build: .
+    image: ghcr.io/fatihkavaslar-netizen/youtube-news-agent:latest
+    container_name: youtube-news-agent
+
+    # API keys can be supplied via .env (preferred for production / CI) or
+    # via the config.yaml that you mount read-only below. Environment values
+    # take precedence over config.yaml at runtime.
+    #
+    # .env example:
+    #   GEMINI_API_KEY=...
+    #   TELEGRAM_BOT_TOKEN=...
+    #   TELEGRAM_CHAT_ID=...
+    env_file:
+      - .env
+
+    # Uncomment to override individual settings without touching config.yaml.
+    # environment:
+    #   GEMINI_API_KEY: ${GEMINI_API_KEY}
+    #   TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+    #   TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID}
+
+    volumes:
+      # Read-only configuration with channels, prompts, model, etc.
+      - ./config.yaml:/app/config.yaml:ro
+      # Persistent SQLite memory of processed videos (agent_memory.db).
+      - ./data:/app/data
+      # Generated MP3 podcast and any other run artefacts.
+      - ./output:/app/output
+      # Rotating log files.
+      - ./logs:/app/logs
+
+    # One-shot job; the host scheduler controls cadence.
+    restart: "no"

@@ -1,0 +1,7 @@
+google-genai==1.63.0
+yt-dlp==2026.2.21
+youtube-transcript-api==0.6.2
+edge-tts==7.2.7
+python-telegram-bot==22.5
+SQLAlchemy==2.0.45
+PyYAML==6.0.3

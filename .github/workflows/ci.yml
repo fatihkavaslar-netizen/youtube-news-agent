@@ -1,0 +1,150 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  test:
+    name: pytest (${{ matrix.os }} / Python ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, macos-13, windows-2022]
+        python-version: ["3.11", "3.12"]
+        exclude:
+          - os: macos-13
+            python-version: "3.12"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: dev-requirements.txt
+
+      - name: Upgrade pip toolchain
+        run: python -m pip install --upgrade pip wheel setuptools
+
+      - name: Install dev requirements
+        run: pip install -r dev-requirements.txt
+
+      - name: Lint (ruff, optional)
+        continue-on-error: true
+        run: |
+          pip install ruff
+          ruff check src tests main.py
+
+      - name: Run pytest with coverage
+        run: pytest tests/ -v --cov=src --cov-report=term-missing --cov-fail-under=75
+
+  shell-script-smoke:
+    name: install.sh / run.sh smoke (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, macos-13]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Make scripts executable
+        run: chmod +x install.sh run.sh
+
+      - name: Run install.sh
+        run: ./install.sh
+
+      # config.example.yaml has placeholder API keys ("BURAYA_..."), which
+      # main.py rejects. We override them via environment variables so that
+      # --check exercises only the offline validation path (config syntax,
+      # imports, DB writability, output dir). No external service is contacted.
+      - name: Smoke test --check / --version / --help
+        env:
+          GEMINI_API_KEY: dummy-gemini-key-for-ci
+          TELEGRAM_BOT_TOKEN: dummy-telegram-token-for-ci
+          TELEGRAM_CHAT_ID: "0"
+        run: |
+          source venv/bin/activate
+          python main.py --version
+          python main.py --help
+          python main.py --check
+
+  package-bat-smoke:
+    name: package.bat referenced files smoke (windows)
+    runs-on: windows-2022
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify every file referenced by package.bat exists
+        shell: pwsh
+        run: |
+          $required = @(
+              "install.bat",
+              "run_daily.bat",
+              "package.bat",
+              "setup_scheduler.bat",
+              "requirements.txt",
+              "config.example.yaml",
+              "README.md",
+              "DEVELOPER_GUIDE.md",
+              ".gitignore",
+              "main.py",
+              "src\ai_agent.py",
+              "src\audio_service.py",
+              "src\database.py",
+              "src\notifier.py",
+              "src\reporter.py",
+              "src\youtube_client.py",
+              "src\__init__.py"
+          )
+          $missing = @()
+          foreach ($f in $required) {
+              if (-not (Test-Path $f)) { $missing += $f }
+          }
+          if ($missing.Count -gt 0) {
+              Write-Error ("Missing files referenced by package.bat: " + ($missing -join ', '))
+              exit 1
+          }
+          Write-Host "OK - all package.bat dependencies are present."
+
+  audit:
+    name: pip-audit (CVE scan)
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pip-audit
+        run: pip install pip-audit==2.7.3
+
+      - name: Audit pinned runtime dependencies
+        run: pip-audit -r requirements.txt --strict
